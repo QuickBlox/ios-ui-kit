@@ -107,10 +107,10 @@ extension AddUserListView: View {
                         .listRowBackground(Color.clear)
                     }
                 }
+                .searchable(text: $searchText, prompt: "Search")
                 .listStyle(.plain)
             }
         }
-        .searchable(text: $searchText, prompt: "Search")
         .onChange(of: isSearching, perform: { newValue in
             if newValue == false {
                 searchText = ""

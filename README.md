@@ -79,12 +79,52 @@ QBRequest.logIn(withUserLogin: "userLogin", password: "userPassword", successBlo
 
 ## Show UIKit screen
 
-```
+```swift
 struct ShowQuickBlox: View {
     var body: some View {
-        QuickBloxUIKit.dialogsView()
+        QuickBloxUIKit.Navigation.Coordinator.rootView
+            .onDismiss {
+                // Dismiss UIKit
+            }
     }
 }
+```
+
+The same root view is used on iPhone and iPad. On iPhone the dialog list is the root of a navigation stack. On iPad and Mac the dialog list is the sidebar, and the detail column shows the selected dialog. Going back from the dialog list runs the `onDismiss` closure.
+
+## Navigation
+
+Screens are destinations on `Navigation.Coordinator.router`. Open a screen with `Navigation.selectDetail(_:)`, `Navigation.selectSheet(_:)`, or `Navigation.selectSheetDetail(_:)`. Go back with `Navigation.moveBack()`, `Navigation.moveToRoot()`, or `Navigation.dismissSheet()`.
+
+`Navigation.Coordinator.router.navigationEvents` publishes `didPush`, `didPresent`, `didDismiss`, and `didPop`.
+
+Replace the navigator for a screen by subclassing `Navigation.NavigatorFactory` and passing it before the root view appears:
+
+```swift
+import QuickBloxUIKit
+
+class CustomNavigatorFactory: Navigation.NavigatorFactory {
+    override func dialogList() -> DialogListNavigator {
+        CustomDialogListNavigator()
+    }
+}
+
+Navigation.Coordinator.setup(navigatorFactory: CustomNavigatorFactory())
+```
+
+Replace a screen's view model the same way:
+
+```swift
+import QuickBloxUIKit
+import QuickBloxData
+
+class CustomViewModelFactory: ViewModelFactory {
+    override func makeDialogsViewModel() -> DialogsViewModel {
+        CustomDialogsViewModel(dialogsRepo: Repository.dialogs)
+    }
+}
+
+Factory.viewModel = CustomViewModelFactory()
 ```
 
 # Customization

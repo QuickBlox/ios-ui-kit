@@ -10,6 +10,7 @@ import SwiftUI
 import QuickBloxData
 import QuickBloxDomain
 
+@available(*, deprecated, message: "The ScreenFabric class is deprecated and will be removed in future versions.")
 public class ScreenFabric { }
 
 // Creating the screen for adding participants to a dialogue.
@@ -29,7 +30,7 @@ public extension ScreenFabric {
         settings: AddMembersScreenSettings
         = QuickBloxUIKit.settings.addMembersScreen
     ) -> some View {
-        return AddMembersDialogView(viewModel: model,
+        return AddMembersDialogView(viewModel: model as! AddMembersDialogViewModel,
                                     settings: settings)
     }
 }
@@ -51,7 +52,7 @@ public extension ScreenFabric {
         settings: MembersScreenSettings
         = QuickBloxUIKit.settings.membersScreen
     ) -> some View {
-        return RemoveMembersView(viewModel: model,
+        return RemoveMembersView(viewModel: model as! MembersDialogViewModel,
                                  settings: settings)
     }
 }

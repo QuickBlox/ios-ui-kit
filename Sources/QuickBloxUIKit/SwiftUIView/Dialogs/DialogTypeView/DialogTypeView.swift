@@ -10,7 +10,12 @@ import SwiftUI
 import QuickBloxDomain
 import QuickBloxData
 
-struct DialogTypeView: View {
+public struct DialogTypeView: View {
+    public enum ActionType {
+        case createDialog(DialogType)
+        case cancel
+    }
+    
     private var settings = QuickBloxUIKit.settings.dialogTypeScreen
     
     @State private var presentCreateDialog: Bool = false
@@ -19,21 +24,14 @@ struct DialogTypeView: View {
     @State private var selectedSegment: DialogType?
     var dialogTypeBar: DialogTypeBar?
     
-    // Actions
-    private var onClose: () -> Void
+    public let onAction: (ActionType) -> Void
     
-    init(onClose: @escaping () -> Void) {
-        self.onClose = onClose
+    public init(onAction: @escaping (ActionType) -> Void) {
+        self.onAction = onAction
     }
     
     public var body: some View {
-        if isIphone {
-            container()
-        } else {
-            NavigationStack {
-                container()
-            }.accentColor(settings.header.leftButton.color)
-        }
+        container()
     }
     
     @ViewBuilder
@@ -41,7 +39,7 @@ struct DialogTypeView: View {
         VStack {
             VStack {
                 DialogTypeHeaderView(onClose: {
-                    onClose()
+                    onAction(.cancel)
                 })
                 
                 dialogTypeBar ??
@@ -49,46 +47,16 @@ struct DialogTypeView: View {
             }.background(settings.header.backgroundColor)
             
             Spacer().materialModifier()
-            
-                .if(isIphone == true) { view in
-                    view.navigationDestination(isPresented: $presentCreateDialog) {
-                        createDialogView()
-                    }
-                }
-            
-                .if((isIPad == true || isMac == true)) { view in
-                    view.sheet(isPresented: $presentCreateDialog, content: {
-                        createDialogView()
-                            .onDisappear {
-                                self.selectedSegment = nil
-                            }
-                    })
-                }
-            
         }
         .onChange(of: selectedSegment, perform: { selectedType in
-            presentCreateDialog = selectedType != nil
+            guard let selectedType = selectedType else { return }
+            onAction(.createDialog(selectedType))
+            selectedSegment = nil
         })
         .onAppear {
             selectedSegment = nil
         }
     }
-    
-    @ViewBuilder
-    private func createDialogView() -> some View {
-        Group {
-            if selectedSegment == .private {
-                let dialog = Dialog(type: .private)
-                let model = CreateDialogViewModel(modeldDialog: dialog)
-                CreateDialogView(viewModel: model, isPresented: $presentCreateDialog)
-            } else if let selectedSegment {
-                NewDialog(NewDialogViewModel(), type: selectedSegment, isPresented: $presentCreateDialog)
-            } else {
-                EmptyView()
-            }
-        }
-    }
-    
 }
 
 public struct DialogTypeHeaderView: View {

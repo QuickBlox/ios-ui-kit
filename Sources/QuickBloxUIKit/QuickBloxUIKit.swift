@@ -12,7 +12,6 @@ import QuickBloxData
 import Combine
 import QuickBloxLog
 
-@MainActor
 public protocol QuickBloxUIKitViewModel: ObservableObject {
     var cancellables: Set<AnyCancellable> { get set}
     var tasks: Set<Task<Void, Never>> { get set}
@@ -21,6 +20,8 @@ public protocol QuickBloxUIKitViewModel: ObservableObject {
 }
 
 extension QuickBloxUIKitViewModel {
+    public func sync() { }
+    
     public func unsync() {
         prettyLog("Unsync Use Cases")
         
@@ -34,6 +35,50 @@ var previewAware: Bool {
     return ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
 }
 
+public enum Factory {
+    static public var viewModel = ViewModelFactory()
+}
+
+open class ViewModelFactory {
+    public init() { }
+    
+    open func makeDialogsViewModel() -> DialogsViewModel {
+        return  DialogsViewModel(dialogsRepo: Repository.dialogs)
+    }
+    
+    open func makeDialogViewModel(with dialogId: String,
+                                  type: QuickBloxDomain.DialogType,
+                                  name: String) -> DialogViewModel {
+        return DialogViewModel(id: dialogId, type: type, name: name)
+    }
+    
+    open func makeCreateDialogViewModel(with type: QuickBloxDomain.DialogType, name: String) -> CreateDialogViewModel {
+        let dialog = Dialog(type: type, name: name)
+        return CreateDialogViewModel(modeldDialog: dialog)
+    }
+    
+    open func makeNewDialogViewModel() -> NewDialogViewModel {
+        NewDialogViewModel()
+    }
+    
+    open func makeDialogInfoViewModel(with dialog: QuickBloxData.Dialog) -> DialogInfoViewModel {
+        DialogInfoViewModel(dialog)
+    }
+    
+    open func makeAddMembersDialogViewModel(with dialog: QuickBloxData.Dialog) -> AddMembersDialogViewModel {
+        AddMembersDialogViewModel(dialog)
+    }
+    
+    open func makeRemoveMembersDialogViewModel(with dialog: QuickBloxData.Dialog) -> MembersDialogViewModel {
+        MembersDialogViewModel(dialog: dialog)
+    }
+    
+    open func makeForwardViewModel(with messages: [QuickBloxData.Message]) -> ForwardViewModel {
+        ForwardViewModel(messages: messages)
+    }
+}
+
+@available(*, deprecated, message: "The Fabric class is deprecated and will be removed in future versions.")
 public class Fabric {
     public static var screen: ScreenFabric = ScreenFabric()
 }
