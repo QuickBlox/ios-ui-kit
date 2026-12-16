@@ -210,30 +210,6 @@ struct EmptyDialogsView: View {
     }
 }
 
-struct EmptyDialogView: View {
-    let settings = QuickBloxUIKit.settings.dialogsScreen
-    let dialogSettings = QuickBloxUIKit.settings.dialogScreen
-    
-    var body: some View {
-        ZStack {
-            dialogSettings.contentBackgroundColor.ignoresSafeArea()
-            if dialogSettings.backgroundImage != nil {
-                dialogSettings.backgroundImage?
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFill()
-                    .foregroundColor(dialogSettings.backgroundImageColor)
-                    .opacity(0.8)
-                    .edgesIgnoringSafeArea(.all)
-            }
-            
-            Text(settings.selectDialog)
-                .font(settings.itemsIsEmptyFont)
-                .foregroundColor(settings.itemsIsEmptyColor)
-        }
-    }
-}
-
 public extension View {
     func addSearchBar(
         isSearchable: Bool,
@@ -255,25 +231,24 @@ public struct AddSearchBar: ViewModifier {
     @Binding var searchText: String
     let placeholder: String
     @Binding var submittedSearchTerm: String
-
+    
+    @ViewBuilder
     public func body(content: Content) -> some View {
-        guard isSearchable else {
-            return AnyView(content)
-        }
-
-        return AnyView(
+        if isSearchable {
             content
-            .searchable(text: $searchText, prompt: placeholder)
-            .onSubmit(of: .search) {
-                submittedSearchTerm = searchText
-            }
-            .onChange(of: searchText) { value in
-                if searchText.isEmpty {
-                    submittedSearchTerm = ""
+                .searchable(text: $searchText, prompt: placeholder)
+                .onSubmit(of: .search) {
+                    submittedSearchTerm = searchText
                 }
-            }
-            .autocorrectionDisabled(true)
-        )
+                .onChange(of: searchText) { value in
+                    if searchText.isEmpty {
+                        submittedSearchTerm = ""
+                    }
+                }
+                .autocorrectionDisabled(true)
+        } else {
+            content
+        }
     }
 }
 

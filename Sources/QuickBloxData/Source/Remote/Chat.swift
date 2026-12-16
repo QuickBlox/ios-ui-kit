@@ -36,7 +36,7 @@ private actor Chat {
     }
     
     private func join(_ dialog: QBChatDialog) async {
-        guard let id = dialog.id, dialog.type == .group else { return }
+        guard let id = dialog.id, dialog.type == .group, dialog.isJoinRequired else { return }
         do {
             try await dialog.joinAsync()
             try Task.checkCancellation()

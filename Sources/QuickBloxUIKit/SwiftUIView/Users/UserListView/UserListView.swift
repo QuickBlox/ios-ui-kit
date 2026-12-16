@@ -26,7 +26,7 @@ public struct UserListView<ViewModel: CreateDialogProtocol,
     private var onNext: () -> Void
     
     @State private var visibleRows: Set<String> = []
-    
+    @FocusState private var isSearchFieldFocused: Bool
     
     
     public init(viewModel: ViewModel,
@@ -101,9 +101,11 @@ extension UserListView: View {
                     }
                 }
                 .listStyle(.plain)
+                .searchable(text: $viewModel.search,
+                            prompt: "Search")
+                .autocorrectionDisabled(true)
             }
         }
-        .searchable(text: $viewModel.search, prompt: "Search").autocorrectionDisabled(true)
         .onChange(of: isSearching, perform: { newValue in
             if newValue == false {
                 viewModel.search = ""
